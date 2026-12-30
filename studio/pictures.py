@@ -76,6 +76,16 @@ def bare(picture):
     return only.crop(only.getchannel("A").point(lambda a: 255 * (a > 8)).getbbox())
 
 
+def lift(picture):
+    """An egg in its cup has a shadow as black as coal at its foot. The paper around it would throw some light there."""
+    data = np.asarray(picture).astype(np.float32)
+    grey = data[..., :3] @ (0.2126, 0.7152, 0.0722)
+    usual = np.median(grey[data[..., 3] > 250])
+    part = np.maximum(grey / (0.8 * usual), 1e-3)
+    data[..., :3] *= np.where(part < 1, part**-0.62, 1)[..., None]
+    return Image.fromarray(data.clip(0, 255).round().astype(np.uint8), "RGBA")
+
+
 def stand(picture):
     """Cuts the picture off just below the foot of the thing, so that everything stands on the shelf the same way."""
     solid = (np.asarray(picture)[..., 3] > 250).sum(1) > picture.width * 0.04
@@ -109,6 +119,8 @@ def make(job):
         picture = fade(picture, soft)
     if name.startswith("egg-"):
         picture = bare(picture)
+    if name.startswith("cup-"):
+        picture = lift(picture)
     if name.startswith("cut-"):
         picture = stand(picture)
     if picture.width > width:
