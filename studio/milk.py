@@ -77,6 +77,25 @@ def take(folder, frame):
     print("frame", frame, flush=True)
 
 
+def level(verts):
+    """How high the milk stands in the jar, without the waves."""
+    r, a, z = np.hypot(verts[:, 0], verts[:, 1]), np.arctan2(verts[:, 1], verts[:, 0]), verts[:, 2]
+    tops = []
+    for near, far in ((0.14, 0.24), (0.24, 0.36)):
+        for i in range(12):
+            from_, to = -math.pi + math.tau * i / 12, -math.pi + math.tau * (i + 1) / 12
+            there = z[(r > near) & (r < far) & (a > from_) & (a < to)]
+            tops.append(there.max() if len(there) else 0.0)
+    return float(np.percentile(tops, 10))
+
+
+def heart(height, material):
+    """Solid milk in the middle of the jar. The solver leaves small holes in the milk, and light would fall through."""
+    radius, low = jar.RADIUS - jar.WALL - 0.012, jar.FLOOR + 0.004
+    side = [(r, z) for r, z in jar.arc(radius - 0.06, low + 0.06, 0.06, -88, 0) if z < height]
+    return jar.lathe("heart", [(0.0, low), *side, (radius, height), (0.0, height)], material=material)
+
+
 def pour(poured, folder, first, last):
     jar.jar(goods.glass())
     white = goods.creamy("milk", "#fdf9ee", 0.16)
@@ -88,6 +107,9 @@ def pour(poured, folder, first, last):
             with np.load(path) as surface:
                 if len(surface["tris"]):
                     parts.append(show(surface["verts"].tolist(), surface["tris"].tolist(), white, "milk"))
+                    height = min(level(surface["verts"]) - 0.07, jar.FLOOR + jar.FULL)
+                    if height > jar.FLOOR + 0.10:
+                        parts.append(heart(height, white))
         above = stream.tube(frame, HIGH + 0.5)
         if above:
             parts.append(show(*above, white, "stream"))

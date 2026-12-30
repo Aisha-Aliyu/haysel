@@ -1,10 +1,10 @@
-"""Packs the frames of a film into one file for the website. lib/reel.ts reads it.
+"""Packs the frames of a film into two files for the website. lib/reel.ts reads it.
 
-    python reel.py frames out_folder quality width frame.png frame.png ...    makes the pictures small
-    python reel.py pack out.reel picture.avif picture.avif ...                puts them into one file
+    python reel.py frames out_folder quality width frame.png frame.png ...    makes the pictures small (0 keeps the width)
+    python reel.py pack out picture.avif picture.avif ...                     puts them into out.reel and out-rest.reel
 
-The file is the length of a table (4 bytes), the table as JSON, then the pictures as AVIF. Every eighth picture comes
-first, then every fourth and so on, so the whole film can play long before it has loaded completely.
+The first file starts with the length of a table (4 bytes) and the table as JSON. Then comes every eighth picture, so
+the whole film can already play. The second file has all others, again the coarse steps before the fine ones.
 """
 
 import json
@@ -17,10 +17,10 @@ from PIL import Image
 
 
 def coarse_to_fine(count):
-    order = [0, count - 1]
-    for step in (8, 4, 2, 1):
-        order += [i for i in range(0, count, step) if i not in order]
-    return order
+    """Every eighth picture and the last one, then everything in between, coarse things first."""
+    first = [*range(0, count, 8), *([count - 1] if (count - 1) % 8 else [])]
+    rest = [i for step in (4, 2, 1) for i in range(0, count, step)]
+    return first, [i for i in dict.fromkeys(rest) if i not in first]
 
 
 def frames(folder, quality, width, *paths):
@@ -29,7 +29,7 @@ def frames(folder, quality, width, *paths):
     def small(path):
         with Image.open(path) as picture:
             picture = picture.convert("RGB")
-            wide = int(width)
+            wide = int(width) or picture.width
             if picture.width != wide:
                 picture = picture.resize((wide, round(picture.height * wide / picture.width / 2) * 2), Image.LANCZOS)
             name = os.path.splitext(os.path.basename(path))[0]
@@ -41,18 +41,18 @@ def frames(folder, quality, width, *paths):
 
 def pack(out, *paths):
     pictures = [open(path, "rb").read() for path in paths]
-    with Image.open(paths[0]) as first:
-        wide, high = first.size
-    order = coarse_to_fine(len(pictures))
+    with Image.open(paths[0]) as one:
+        wide, high = one.size
+    first, rest = coarse_to_fine(len(pictures))
     table = {"type": "image/avif", "width": wide, "height": high, "count": len(pictures)}
-    table["pictures"] = [[i, len(pictures[i])] for i in order]
+    table |= {name: [[i, len(pictures[i])] for i in some] for name, some in (("first", first), ("rest", rest))}
     head = json.dumps(table, separators=(",", ":")).encode()
-    with open(out, "wb") as file:
-        file.write(struct.pack("<I", len(head)) + head)
-        for i in order:
-            file.write(pictures[i])
-    total = sum(map(len, pictures))
-    print(f"{out}: {len(pictures)} pictures of {wide} x {high}, {total / 1e6:.2f} MB, {total / len(pictures) / 1000:.0f} kB each")
+    with open(f"{out}.reel", "wb") as file:
+        file.write(struct.pack("<I", len(head)) + head + b"".join(pictures[i] for i in first))
+    with open(f"{out}-rest.reel", "wb") as file:
+        file.write(b"".join(pictures[i] for i in rest))
+    size = [sum(len(pictures[i]) for i in some) / 1e6 for some in (first, rest)]
+    print(f"{out}: {len(first)} + {len(rest)} pictures of {wide} x {high}, {size[0]:.2f} + {size[1]:.2f} MB")
 
 
 if __name__ == "__main__":

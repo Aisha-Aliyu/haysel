@@ -79,10 +79,10 @@ def bare(picture):
 def lift(picture):
     """An egg in its cup has a shadow as black as coal at its foot. The paper around it would throw some light there."""
     data = np.asarray(picture).astype(np.float32)
-    grey = data[..., :3] @ (0.2126, 0.7152, 0.0722)
-    usual = np.median(grey[data[..., 3] > 250])
-    part = np.maximum(grey / (0.8 * usual), 1e-3)
-    data[..., :3] *= np.where(part < 1, part**-0.62, 1)[..., None]
+    solid = data[data[..., 3] > 250][:, :3]
+    usual = np.median(solid, 0)
+    part = np.clip((data[..., :3] @ (0.21, 0.72, 0.07)) / (0.85 * (usual @ (0.21, 0.72, 0.07))), 0, 1)[..., None]
+    data[..., :3] += (usual * (0.60 + 0.25 * part) - data[..., :3]) * (1 - part)
     return Image.fromarray(data.clip(0, 255).round().astype(np.uint8), "RGBA")
 
 
