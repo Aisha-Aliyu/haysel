@@ -1,8 +1,49 @@
 {
-  "from": "52713515634",
+  "from": "",
   "jobs": [
-    { "name": "seen-a", "needs": "show-pour-a", "small": true, "run": "cp in/* show/" },
-    { "name": "seen-e", "needs": "show-pour-e", "small": true, "run": "cp in/* show/" },
-    { "name": "seen-f", "needs": "show-pour-f", "small": true, "run": "cp in/* show/" }
+    {
+      "name": "stream-a",
+      "run": "python pour.py out/pour cells=128 grow=1.0 radius=0.06 speed=6.5 thin=26 ends=38 && python look.py out/pour show/stream-a.jpg | grep ^frame | tee show/stream-a.txt"
+    },
+    {
+      "name": "stream-b",
+      "run": "python pour.py out/pour cells=128 grow=1.0 radius=0.06 speed=6.5 thin=30 ends=44 && python look.py out/pour show/stream-b.jpg | grep ^frame | tee show/stream-b.txt"
+    },
+    {
+      "name": "stream-c",
+      "run": "python pour.py out/pour cells=128 grow=1.0 radius=0.065 speed=7 thin=22 ends=34 && python look.py out/pour show/stream-c.jpg | grep ^frame | tee show/stream-c.txt"
+    },
+    {
+      "name": "stream-d",
+      "run": "python pour.py out/pour cells=128 grow=1.0 radius=0.065 speed=7 thin=26 ends=38 && python look.py out/pour show/stream-d.jpg | grep ^frame | tee show/stream-d.txt"
+    },
+    {
+      "name": "stream-e",
+      "run": "python pour.py out/pour cells=128 grow=1.0 radius=0.055 speed=7 thin=34 ends=48 && python look.py out/pour show/stream-e.jpg | grep ^frame | tee show/stream-e.txt"
+    },
+    {
+      "name": "stream-f",
+      "run": "python pour.py out/pour cells=128 grow=1.0 radius=0.07 speed=6.5 thin=18 ends=30 && python look.py out/pour show/stream-f.jpg | grep ^frame | tee show/stream-f.txt"
+    },
+    {
+      "name": "stream-g",
+      "run": "python pour.py out/pour cells=128 grow=1.0 radius=0.06 speed=8 thin=22 ends=34 && python look.py out/pour show/stream-g.jpg | grep ^frame | tee show/stream-g.txt"
+    },
+    {
+      "name": "stream-h",
+      "run": "python pour.py out/pour cells=128 grow=1.0 radius=0.055 speed=6.5 thin=40 ends=54 && python look.py out/pour show/stream-h.jpg | grep ^frame | tee show/stream-h.txt"
+    },
+    {
+      "name": "stream-i",
+      "run": "python pour.py out/pour cells=160 grow=1.0 radius=0.06 speed=6.5 thin=26 ends=38 && python look.py out/pour show/stream-i.jpg | grep ^frame | tee show/stream-i.txt"
+    },
+    {
+      "name": "stream-j",
+      "run": "python pour.py out/pour cells=160 grow=1.0 radius=0.065 speed=7 thin=22 ends=34 && python look.py out/pour show/stream-j.jpg | grep ^frame | tee show/stream-j.txt"
+    },
+    {
+      "name": "stream-k",
+      "run": "python pour.py out/pour cells=160 grow=1.0 radius=0.055 speed=7 thin=34 ends=48 && python look.py out/pour show/stream-k.jpg | grep ^frame | tee show/stream-k.txt"
+    }
   ]
 }
