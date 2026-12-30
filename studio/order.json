@@ -2,46 +2,52 @@
   "from": "52718415093",
   "jobs": [
     {
-      "name": "seen-a",
-      "needs": "show-stream-a",
+      "name": "try-0",
+      "needs": "stream-h",
       "small": true,
-      "run": "cp in/* show/"
+      "run": "ls in in/* | head -5; python milk.py pour in/pour show/try -3 -3 1 0.75 64"
     },
     {
-      "name": "seen-b",
-      "needs": "show-stream-b",
+      "name": "try-1",
+      "needs": "stream-h",
       "small": true,
-      "run": "cp in/* show/"
+      "run": "ls in in/* | head -5; python milk.py pour in/pour show/try 13 13 1 0.75 64"
     },
     {
-      "name": "seen-e",
-      "needs": "show-stream-e",
+      "name": "try-2",
+      "needs": "stream-h",
       "small": true,
-      "run": "cp in/* show/"
+      "run": "ls in in/* | head -5; python milk.py pour in/pour show/try 20 20 1 0.75 64"
     },
     {
-      "name": "seen-g",
-      "needs": "show-stream-g",
+      "name": "try-3",
+      "needs": "stream-h",
       "small": true,
-      "run": "cp in/* show/"
+      "run": "ls in in/* | head -5; python milk.py pour in/pour show/try 26 26 1 0.75 64"
     },
     {
-      "name": "seen-h",
-      "needs": "show-stream-h",
+      "name": "try-4",
+      "needs": "stream-h",
       "small": true,
-      "run": "cp in/* show/"
+      "run": "ls in in/* | head -5; python milk.py pour in/pour show/try 30 30 1 0.75 64"
     },
     {
-      "name": "seen-i",
-      "needs": "show-stream-i",
+      "name": "try-5",
+      "needs": "stream-h",
       "small": true,
-      "run": "cp in/* show/"
+      "run": "ls in in/* | head -5; python milk.py pour in/pour show/try 34 34 1 0.75 64"
     },
     {
-      "name": "seen-j",
-      "needs": "show-stream-j",
+      "name": "try-6",
+      "needs": "stream-h",
       "small": true,
-      "run": "cp in/* show/"
+      "run": "ls in in/* | head -5; python milk.py pour in/pour show/try 44 44 1 0.75 64"
+    },
+    {
+      "name": "try-7",
+      "needs": "stream-h",
+      "small": true,
+      "run": "ls in in/* | head -5; python milk.py pour in/pour show/try 70 70 1 0.75 64"
     }
   ]
 }
