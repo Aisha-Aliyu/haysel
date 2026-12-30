@@ -1,0 +1,29 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# Installed and built
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+playwright-report/
+test-results/
+
+# Python, for the film scripts
+.venv/
+__pycache__/
+
+# Logs, editors, macOS, Vercel, Supabase
+*.log
+.idea/
+.vscode/
+.DS_Store
+.vercel/
+supabase/.temp/
