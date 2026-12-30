@@ -1,13 +1,110 @@
 {
   "from": "",
   "jobs": [
-    { "name": "pour-a", "run": "python pour.py out/pour cells=128 grow=1.0 && python look.py out/pour show/pour-a.jpg | tee show/pour-a.txt" },
-    { "name": "pour-b", "run": "python pour.py out/pour cells=128 grow=1.15 && python look.py out/pour show/pour-b.jpg | tee show/pour-b.txt" },
-    { "name": "pour-c", "run": "python pour.py out/pour cells=128 grow=1.0 speed=7.5 thin=34 ends=46 && python look.py out/pour show/pour-c.jpg | tee show/pour-c.txt" },
-    { "name": "pour-d", "run": "python pour.py out/pour cells=128 grow=1.4 radius=0.075 speed=7 thin=24 ends=36 && python look.py out/pour show/pour-d.jpg | tee show/pour-d.txt" },
-    { "name": "pour-e", "run": "python pour.py out/pour cells=128 grow=1.2 radius=0.085 speed=7 thin=30 ends=42 && python look.py out/pour show/pour-e.jpg | tee show/pour-e.txt" },
-    { "name": "pour-f", "run": "python pour.py out/pour cells=128 grow=1.0 radius=0.085 speed=6.5 thin=40 ends=54 && python look.py out/pour show/pour-f.jpg | tee show/pour-f.txt" },
-    { "name": "pour-g", "run": "python pour.py out/pour cells=160 grow=1.15 radius=0.085 speed=7 thin=32 ends=44 && python look.py out/pour show/pour-g.jpg | tee show/pour-g.txt" },
-    { "name": "pour-h", "run": "python pour.py out/pour cells=160 grow=1.0 && python look.py out/pour show/pour-h.jpg | tee show/pour-h.txt" }
+    {
+      "name": "flight-tall-00",
+      "small": true,
+      "run": "cd flight && python flight.py tall ../out/f 0 5 1 0.76667 24 && cd .. && python reel.py frames show/flight-tall 48 828 out/f/*.png"
+    },
+    {
+      "name": "flight-tall-06",
+      "small": true,
+      "run": "cd flight && python flight.py tall ../out/f 6 11 1 0.76667 24 && cd .. && python reel.py frames show/flight-tall 48 828 out/f/*.png"
+    },
+    {
+      "name": "flight-tall-12",
+      "small": true,
+      "run": "cd flight && python flight.py tall ../out/f 12 17 1 0.76667 24 && cd .. && python reel.py frames show/flight-tall 48 828 out/f/*.png"
+    },
+    {
+      "name": "flight-tall-18",
+      "small": true,
+      "run": "cd flight && python flight.py tall ../out/f 18 23 1 0.76667 24 && cd .. && python reel.py frames show/flight-tall 48 828 out/f/*.png"
+    },
+    {
+      "name": "flight-tall-24",
+      "small": true,
+      "run": "cd flight && python flight.py tall ../out/f 24 29 1 0.76667 24 && cd .. && python reel.py frames show/flight-tall 48 828 out/f/*.png"
+    },
+    {
+      "name": "flight-tall-30",
+      "small": true,
+      "run": "cd flight && python flight.py tall ../out/f 30 35 1 0.76667 24 && cd .. && python reel.py frames show/flight-tall 48 828 out/f/*.png"
+    },
+    {
+      "name": "flight-tall-36",
+      "small": true,
+      "run": "cd flight && python flight.py tall ../out/f 36 41 1 0.76667 24 && cd .. && python reel.py frames show/flight-tall 48 828 out/f/*.png"
+    },
+    {
+      "name": "flight-tall-42",
+      "small": true,
+      "run": "cd flight && python flight.py tall ../out/f 42 47 1 0.76667 24 && cd .. && python reel.py frames show/flight-tall 48 828 out/f/*.png"
+    },
+    {
+      "name": "flight-tall-48",
+      "small": true,
+      "run": "cd flight && python flight.py tall ../out/f 48 53 1 0.76667 24 && cd .. && python reel.py frames show/flight-tall 48 828 out/f/*.png"
+    },
+    {
+      "name": "flight-tall-54",
+      "small": true,
+      "run": "cd flight && python flight.py tall ../out/f 54 59 1 0.76667 24 && cd .. && python reel.py frames show/flight-tall 48 828 out/f/*.png"
+    },
+    {
+      "name": "flight-tall-60",
+      "small": true,
+      "run": "cd flight && python flight.py tall ../out/f 60 65 1 0.76667 24 && cd .. && python reel.py frames show/flight-tall 48 828 out/f/*.png"
+    },
+    {
+      "name": "flight-tall-66",
+      "small": true,
+      "run": "cd flight && python flight.py tall ../out/f 66 71 1 0.76667 24 && cd .. && python reel.py frames show/flight-tall 48 828 out/f/*.png"
+    },
+    {
+      "name": "flight-tall-72",
+      "small": true,
+      "run": "cd flight && python flight.py tall ../out/f 72 77 1 0.76667 24 && cd .. && python reel.py frames show/flight-tall 48 828 out/f/*.png"
+    },
+    {
+      "name": "flight-tall-78",
+      "small": true,
+      "run": "cd flight && python flight.py tall ../out/f 78 83 1 0.76667 24 && cd .. && python reel.py frames show/flight-tall 48 828 out/f/*.png"
+    },
+    {
+      "name": "flight-tall-84",
+      "small": true,
+      "run": "cd flight && python flight.py tall ../out/f 84 89 1 0.76667 24 && cd .. && python reel.py frames show/flight-tall 48 828 out/f/*.png"
+    },
+    {
+      "name": "flight-tall-90",
+      "small": true,
+      "run": "cd flight && python flight.py tall ../out/f 90 96 1 0.76667 24 && cd .. && python reel.py frames show/flight-tall 48 828 out/f/*.png"
+    },
+    {
+      "name": "flight-wide-70",
+      "small": true,
+      "run": "cd flight && python flight.py wide ../out/f 70 75 1 0.83334 24 && cd .. && python reel.py frames show/flight-wide 48 1600 out/f/*.png"
+    },
+    {
+      "name": "flight-wide-76",
+      "small": true,
+      "run": "cd flight && python flight.py wide ../out/f 76 81 1 0.83334 24 && cd .. && python reel.py frames show/flight-wide 48 1600 out/f/*.png"
+    },
+    {
+      "name": "flight-wide-82",
+      "small": true,
+      "run": "cd flight && python flight.py wide ../out/f 82 87 1 0.83334 24 && cd .. && python reel.py frames show/flight-wide 48 1600 out/f/*.png"
+    },
+    {
+      "name": "flight-wide-88",
+      "small": true,
+      "run": "cd flight && python flight.py wide ../out/f 88 93 1 0.83334 24 && cd .. && python reel.py frames show/flight-wide 48 1600 out/f/*.png"
+    },
+    {
+      "name": "flight-wide-94",
+      "small": true,
+      "run": "cd flight && python flight.py wide ../out/f 94 96 1 0.83334 24 && cd .. && python reel.py frames show/flight-wide 48 1600 out/f/*.png"
+    }
   ]
 }
