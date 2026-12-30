@@ -1,0 +1,14 @@
+frame   6  milk 0.032  top 0.82
+frame  12  milk 0.077  top 0.85
+frame  18  milk 0.139  top 1.02
+frame  24  milk 0.219  top 0.62
+frame  30  milk 0.269  top 0.54
+frame  36  milk 0.278  top 0.58
+frame  42  milk 0.300  top 0.63
+frame  48  milk 0.307  top 0.65
+frame  54  milk 0.312  top 0.67
+frame  60  milk 0.316  top 0.67
+frame  66  milk 0.319  top 0.68
+frame  72  milk 0.321  top 0.69
+frame  78  milk 0.323  top 0.69
+frame  84  milk 0.324  top 0.70
