@@ -16,12 +16,12 @@ from PIL import Image
 
 # name: (width on the website, quality)
 PHOTOS = {
-    "flight-wide": (1600, 56),
-    "flight-tall": (828, 56),
+    "flight-wide": (1920, 54),
+    "flight-tall": (1080, 54),
     "barn-wide": (2000, 58),
     "barn-tall": (998, 58),
-    "dusk-wide": (2000, 56),
-    "dusk-tall": (828, 56),
+    "dusk-wide": (1920, 54),
+    "dusk-tall": (1080, 54),
     "table": (2200, 58),
     "yellow": (1800, 52),
     "green": (1800, 52),
@@ -48,10 +48,11 @@ CUT_OUT = {
     "tumble": (1200, 66, 0),
     "bag": (1500, 62, 0.09),
     "tag": (760, 66, 0.06),
-    **{f"egg-{hen}": (220, 68, 0.08) for hen in ("tan", "blue", "olive", "white", "chocolate")},
+    **{f"egg-{hen}": (160, 68, 0) for hen in ("tan", "blue", "olive", "white", "chocolate")},
     **{f"cup-{hen}": (240, 68, 0) for hen in ("tan", "blue", "olive", "white", "chocolate")},
-    **{f"cut-{good}": (560, 66, 0.1) for good in ("eggs", "butter", "hay", "plain", "strawberry", "blackcurrant", "honey")},
+    **{f"cut-{good}": (560, 66, 0.1) for good in ("eggs", "butter", "plain", "strawberry", "blackcurrant", "honey")},
     "cut-milk": (400, 66, 0.1),
+    "cut-hay": (560, 60, 0.02),
 }
 
 
@@ -65,6 +66,21 @@ def fade(picture, part):
     soft = lambda t: t * t * (3 - 2 * t)  # noqa: E731
     data[..., 3] *= soft(sides)[None, :] * soft(down)[:, None]
     return Image.fromarray(data.round().astype(np.uint8), "RGBA")
+
+
+def bare(picture):
+    """Only the egg, without its shadow and without the empty space around it."""
+    data = np.asarray(picture).astype(np.float32)
+    data[..., 3] = np.clip((data[..., 3] - 236) / 18, 0, 1) * 255
+    only = Image.fromarray(data.round().astype(np.uint8), "RGBA")
+    return only.crop(only.getchannel("A").point(lambda a: 255 * (a > 8)).getbbox())
+
+
+def stand(picture):
+    """Cuts the picture off just below the foot of the thing, so that everything stands on the shelf the same way."""
+    solid = (np.asarray(picture)[..., 3] > 250).sum(1) > picture.width * 0.04
+    foot = int(np.flatnonzero(solid)[-1])
+    return picture.crop((0, 0, picture.width, min(picture.height, round(foot + picture.width * 0.012))))
 
 
 def sheet(folder):
@@ -91,6 +107,10 @@ def make(job):
     picture = picture.convert("RGB" if soft is None else "RGBA")
     if soft:
         picture = fade(picture, soft)
+    if name.startswith("egg-"):
+        picture = bare(picture)
+    if name.startswith("cut-"):
+        picture = stand(picture)
     if picture.width > width:
         picture = picture.resize((width, round(picture.height * width / picture.width)), Image.LANCZOS)
     picture.save(f"{out}/{name}.avif", quality=quality, speed=3)

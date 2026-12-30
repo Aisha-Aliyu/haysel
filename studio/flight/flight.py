@@ -1,8 +1,8 @@
 """The flight: from the air, down the track, through the open doors, and it stops in front of the hen.
 
     python flight.py wide|tall out_folder first last [step] [scale] [samples]
-
     python flight.py wide|tall out_folder 0 0 1 [scale] [samples] name        only the letters, for dusk.py
+
 The picture from the air gets thrown onto simple shapes from the place its camera had, so it moves like a real
 place. The barn front is built board by board, and behind the doors stands the picture of the hen in two layers.
 """

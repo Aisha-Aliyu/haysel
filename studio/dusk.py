@@ -1,6 +1,8 @@
 """Turns the first frame of the flight into the evening for the foot of the page.
 
-    python dusk.py wide|tall frame.png out.png
+    python dusk.py wide|tall frame.png name.png out.png
+
+Both pictures come from flight/flight.py. The second one shows only the letters, so that they can light up.
 """
 
 import sys
@@ -8,7 +10,7 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-shape, source, out = sys.argv[1:4]
+shape, source, name, out = sys.argv[1:5]
 picture = Image.open(source).convert("RGB")
 W, H = picture.size
 
@@ -26,14 +28,12 @@ LIGHTS = {
             (0.2819, 0.4178, 0.2844, 0.4322),
         ],
         "lamp": (0.4648, 0.4522),
-        "sky": 0.34,
         "horizon": 0.30,
     },
     "tall": {
-        "door": (0, 0, 0, 0),
-        "windows": [],
-        "lamp": (0, 0),
-        "sky": 0.34,
+        "door": (0.3241, 0.4776, 0.4574, 0.5599),
+        "windows": [(0.2037, 0.4987, 0.2269, 0.5229), (0.5532, 0.4987, 0.5755, 0.5229), (0.3810, 0.4234, 0.4014, 0.4419)],
+        "lamp": (0.3903, 0.4529),
         "horizon": 0.30,
     },
 }[shape]
@@ -67,14 +67,8 @@ y = np.linspace(0, 1, H)[:, None] * np.ones((1, W))
 x = np.ones((H, 1)) * np.linspace(0, 1, W)[None, :]
 light = np.where(day <= 0.04045, day / 12.92, ((day + 0.055) / 1.055) ** 2.4)
 grey = light @ (0.2126, 0.7152, 0.0722)
-high, low = day.max(-1), day.min(-1)
-colourful = (high - low) / np.maximum(high, 1e-3)
-
-# The letters are the only red thing above the trees.
-red = (day[..., 0] - np.maximum(day[..., 1], day[..., 2])) / np.maximum(high, 1e-3)
-letters = smooth(red, 0.17, 0.26) * (day[..., 1] - day[..., 2] < 0.075) * smooth(-y, -LIGHTS["sky"], -LIGHTS["sky"] + 0.01)
-letters = soft(letters, 0.0006)
-letters = smooth(letters, 0.35, 0.65)
+letters = np.asarray(Image.open(name).convert("L"), np.float32) / 255
+letters = np.where(letters <= 0.04045, letters / 12.92, ((letters + 0.055) / 1.055) ** 2.4)
 
 # Everything turns blue and dark, and keeps a little of its own colour.
 base = 0.55 * light + 0.45 * grey[..., None]
@@ -94,7 +88,8 @@ night = night * (1 - air[..., None]) + glow * misty * 0.62 * air[..., None]
 shade = np.clip(0.75 + 0.5 * (y / horizon), 0.7, 1.3)[..., None]
 lit = linear("#ffb52e") * 1.02 * shade
 night = night * (1 - letters[..., None]) + lit * letters[..., None]
-halo = soft(letters, 0.012) * 0.10 + soft(letters, 0.045) * 0.13
+size = 1 if shape == "wide" else 1.7
+halo = soft(letters, 0.012 * size) * 0.12 + soft(letters, 0.045 * size) * 0.14
 night = night + halo[..., None] * linear("#ff9a3c")
 
 # Lamps inside the barn and the house.
