@@ -411,3 +411,45 @@ def oats():
         piece.rotation_euler = (chance.normal(0, 0.35), chance.normal(0, 0.35), chance.uniform(0, 3.14))
         piece.data.shade_smooth()
         piece.data.materials.append(flake)
+
+
+# The tag -----------------------------------------------------------------------------------------------------------
+
+
+def smooth_line(curve, points):
+    line = curve.splines.new("BEZIER")
+    line.bezier_points.add(len(points) - 1)
+    for point, at in zip(line.bezier_points, points):
+        point.co = (*at, 0) if len(at) == 2 else at
+        point.handle_left_type = point.handle_right_type = "AUTO"
+    return line
+
+
+def ear_tag(number=None):
+    """A yellow ear tag, 19 centimetres wide so that it can fill a screen. It hangs upright and looks to the front."""
+    curve = bpy.data.curves.new("tag", "CURVE")
+    curve.dimensions, curve.fill_mode, curve.extrude, curve.bevel_depth, curve.bevel_resolution = "2D", "BOTH", 0.02, 0.018, 4
+    half = [(0.0, 1.98), (0.17, 1.95), (0.28, 1.82), (0.29, 1.60), (0.34, 1.44), (0.52, 1.30), (0.82, 1.12), (0.93, 0.92)]
+    half += [(0.95, 0.60), (0.95, 0.20), (0.92, 0.07), (0.80, 0.02), (0.40, 0.0), (0.0, 0.0)]
+    outline = half + [(-x, z) for x, z in reversed(half[1:-1])]
+    hole = [(0.075 * math.cos(math.tau * i / 12), 1.76 + 0.075 * math.sin(math.tau * i / 12)) for i in range(12)]
+    for points in (outline, hole):
+        smooth_line(curve, points).use_cyclic_u = True
+    n = Nodes("plastic")
+    settings = {"Base Color": linear("#ffc21a"), "Roughness": 0.32, "Coat Weight": 0.3}
+    settings |= {"Subsurface Weight": 0.35, "Subsurface Radius": (1, 0.6, 0.1), "Subsurface Scale": 0.04}
+    for key, value in settings.items():
+        n.join(value, n.surface.inputs[key])
+    dents = n.new("TexNoise", n.new("TexCoord", out=3), Scale=1.6, Detail=2.0)
+    n.join(n.new("Bump", Strength=0.25, Distance=0.06, Height=dents), n.surface.inputs["Normal"])
+    curve.materials.append(n.material)
+    tag = put("tag", curve)
+    tag.rotation_euler = (math.pi / 2, 0, 0)
+    if number:
+        letters = bpy.data.curves.new("number", "FONT")
+        letters.font = bpy.data.fonts.load(os.path.join(LABELS, "epunda-slab-900.ttf"))
+        letters.body, letters.size, letters.align_x, letters.extrude = number, 0.86, "CENTER", 0.004
+        letters.materials.append(plain("ink", "#1d140b", 0.45))
+        text = put("number", letters)
+        text.parent, text.location = tag, (0, 0.30, 0.04)
+    return tag

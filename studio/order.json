@@ -1,8 +1,6 @@
 {
   "from": "",
   "jobs": [
-    { "name": "stable", "small": true, "run": "python walls.py stable show/stable.png 500 160" },
-    { "name": "green", "small": true, "run": "python walls.py green show/green.jpg 1000 128" },
-    { "name": "edges", "small": true, "run": "python walls.py beam show/beam.png 1200 160 && python walls.py fringe show/fringe.png 1200 160" }
+    { "name": "bag", "small": true, "run": "python shoot.py bag show/bag.png 1 192" }
   ]
 }
