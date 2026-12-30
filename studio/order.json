@@ -1,6 +1,13 @@
 {
   "from": "",
   "jobs": [
-    { "name": "bag", "small": true, "run": "python shoot.py bag show/bag.png 1 192" }
+    { "name": "pour-a", "run": "python pour.py out/pour cells=128 grow=1.0 && python look.py out/pour show/pour-a.jpg | tee show/pour-a.txt" },
+    { "name": "pour-b", "run": "python pour.py out/pour cells=128 grow=1.15 && python look.py out/pour show/pour-b.jpg | tee show/pour-b.txt" },
+    { "name": "pour-c", "run": "python pour.py out/pour cells=128 grow=1.0 speed=7.5 thin=34 ends=46 && python look.py out/pour show/pour-c.jpg | tee show/pour-c.txt" },
+    { "name": "pour-d", "run": "python pour.py out/pour cells=128 grow=1.4 radius=0.075 speed=7 thin=24 ends=36 && python look.py out/pour show/pour-d.jpg | tee show/pour-d.txt" },
+    { "name": "pour-e", "run": "python pour.py out/pour cells=128 grow=1.2 radius=0.085 speed=7 thin=30 ends=42 && python look.py out/pour show/pour-e.jpg | tee show/pour-e.txt" },
+    { "name": "pour-f", "run": "python pour.py out/pour cells=128 grow=1.0 radius=0.085 speed=6.5 thin=40 ends=54 && python look.py out/pour show/pour-f.jpg | tee show/pour-f.txt" },
+    { "name": "pour-g", "run": "python pour.py out/pour cells=160 grow=1.15 radius=0.085 speed=7 thin=32 ends=44 && python look.py out/pour show/pour-g.jpg | tee show/pour-g.txt" },
+    { "name": "pour-h", "run": "python pour.py out/pour cells=160 grow=1.0 && python look.py out/pour show/pour-h.jpg | tee show/pour-h.txt" }
   ]
 }

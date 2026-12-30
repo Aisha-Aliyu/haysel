@@ -118,3 +118,5 @@ for frame in range(1, FRAMES + 1):
     seen.to_mesh_clear()
 shutil.rmtree(os.path.join(OUT, "cache"))
 print("poured", FRAMES, "frames", flush=True)
+# The liquid solver crashes when Python cleans up behind it, and all the milk would be lost.
+os._exit(0)
