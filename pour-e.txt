@@ -1,0 +1,79 @@
+00:02.118  render           | Saved: '/tmp/look.png'
+00:03.853  render           | Saved: '/tmp/look.png'
+00:05.577  render           | Saved: '/tmp/look.png'
+00:07.322  render           | Saved: '/tmp/look.png'
+00:09.182  render           | Saved: '/tmp/look.png'
+frame   6  milk 0.072  top 0.81
+00:11.051  render           | Saved: '/tmp/look.png'
+00:13.034  render           | Saved: '/tmp/look.png'
+00:15.170  render           | Saved: '/tmp/look.png'
+00:17.405  render           | Saved: '/tmp/look.png'
+00:19.688  render           | Saved: '/tmp/look.png'
+00:22.072  render           | Saved: '/tmp/look.png'
+frame  12  milk 0.154  top 1.00
+00:24.679  render           | Saved: '/tmp/look.png'
+00:27.358  render           | Saved: '/tmp/look.png'
+00:30.039  render           | Saved: '/tmp/look.png'
+00:32.826  render           | Saved: '/tmp/look.png'
+00:35.530  render           | Saved: '/tmp/look.png'
+00:38.378  render           | Saved: '/tmp/look.png'
+frame  18  milk 0.287  top 0.98
+00:41.225  render           | Saved: '/tmp/look.png'
+00:44.214  render           | Saved: '/tmp/look.png'
+00:47.242  render           | Saved: '/tmp/look.png'
+00:50.401  render           | Saved: '/tmp/look.png'
+00:53.439  render           | Saved: '/tmp/look.png'
+00:56.669  render           | Saved: '/tmp/look.png'
+frame  24  milk 0.456  top 0.62
+00:59.785  render           | Saved: '/tmp/look.png'
+01:03.030  render           | Saved: '/tmp/look.png'
+01:06.222  render           | Saved: '/tmp/look.png'
+01:09.463  render           | Saved: '/tmp/look.png'
+01:12.570  render           | Saved: '/tmp/look.png'
+01:15.705  render           | Saved: '/tmp/look.png'
+frame  30  milk 0.659  top 1.06
+01:18.713  render           | Saved: '/tmp/look.png'
+01:22.006  render           | Saved: '/tmp/look.png'
+01:25.321  render           | Saved: '/tmp/look.png'
+01:28.913  render           | Saved: '/tmp/look.png'
+01:32.532  render           | Saved: '/tmp/look.png'
+01:36.080  render           | Saved: '/tmp/look.png'
+frame  36  milk 0.696  top 1.21
+01:39.549  render           | Saved: '/tmp/look.png'
+01:42.956  render           | Saved: '/tmp/look.png'
+01:46.209  render           | Saved: '/tmp/look.png'
+01:49.373  render           | Saved: '/tmp/look.png'
+01:52.529  render           | Saved: '/tmp/look.png'
+frame  42  milk 0.692  top 1.13
+01:55.791  render           | Saved: '/tmp/look.png'
+01:59.036  render           | Saved: '/tmp/look.png'
+frame  48  milk 0.682  top 1.08
+02:02.298  render           | Saved: '/tmp/look.png'
+02:05.508  render           | Saved: '/tmp/look.png'
+frame  54  milk 0.641  top 1.08
+02:08.547  render           | Saved: '/tmp/look.png'
+02:11.532  render           | Saved: '/tmp/look.png'
+frame  60  milk 0.593  top 1.07
+02:14.323  render           | Saved: '/tmp/look.png'
+02:17.067  render           | Saved: '/tmp/look.png'
+frame  66  milk 0.566  top 1.06
+02:19.839  render           | Saved: '/tmp/look.png'
+02:22.677  render           | Saved: '/tmp/look.png'
+frame  72  milk 0.561  top 1.06
+02:25.478  render           | Saved: '/tmp/look.png'
+02:28.255  render           | Saved: '/tmp/look.png'
+frame  78  milk 0.538  top 1.06
+02:30.960  render           | Saved: '/tmp/look.png'
+02:33.564  render           | Saved: '/tmp/look.png'
+frame  84  milk 0.531  top 1.05
+02:36.231  render           | Saved: '/tmp/look.png'
+02:38.892  render           | Saved: '/tmp/look.png'
+frame  90  milk 0.529  top 1.05
+02:41.590  render           | Saved: '/tmp/look.png'
+02:44.177  render           | Saved: '/tmp/look.png'
+frame  96  milk 0.529  top 1.05
+02:46.840  render           | Saved: '/tmp/look.png'
+02:49.429  render           | Saved: '/tmp/look.png'
+frame 102  milk 0.519  top 1.04
+02:52.024  render           | Saved: '/tmp/look.png'
+frame 104  milk 0.517  top 1.04
