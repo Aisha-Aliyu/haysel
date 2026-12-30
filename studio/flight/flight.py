@@ -2,6 +2,7 @@
 
     python flight.py wide|tall out_folder first last [step] [scale] [samples]
 
+    python flight.py wide|tall out_folder 0 0 1 [scale] [samples] name        only the letters, for dusk.py
 The picture from the air gets thrown onto simple shapes from the place its camera had, so it moves like a real
 place. The barn front is built board by board, and behind the doors stands the picture of the hen in two layers.
 """
@@ -359,6 +360,15 @@ if SHAPE == "wide":
 else:
     scene.render.resolution_x, scene.render.resolution_y = round(1080 * SCALE), round(1920 * SCALE)
     data.sensor_fit, data.sensor_height = "VERTICAL", 20.25
+
+if sys.argv[8:] == ["name"]:
+    # Only the letters, white on black, with everything that stands in front of them. dusk.py lights them up.
+    for material in bpy.data.materials:
+        for node in material.node_tree.nodes:
+            if node.type == "EMISSION":
+                for link in list(node.inputs["Color"].links):
+                    material.node_tree.links.remove(link)
+                node.inputs["Color"].default_value = (*([float(material.name == "name")] * 3), 1)
 
 os.makedirs(OUT, exist_ok=True)
 for frame in range(FIRST, LAST + 1, STEP):

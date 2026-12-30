@@ -105,6 +105,11 @@
       "name": "flight-wide-94",
       "small": true,
       "run": "cd flight && python flight.py wide ../out/f 94 96 1 0.83334 24 && cd .. && python reel.py frames show/flight-wide 48 1600 out/f/*.png"
+    },
+    {
+      "name": "dusk",
+      "small": true,
+      "run": "cd flight && for s in wide tall; do python flight.py $s ../out/$s 0 0 1 1 64 && cp ../out/$s/0000.png ../show/air-$s.png && python flight.py $s ../out/$s 0 0 1 1 64 name && cp ../out/$s/0000.png ../show/name-$s.png; done"
     }
   ]
 }
