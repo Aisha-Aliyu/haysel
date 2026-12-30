@@ -1,0 +1,9 @@
+{
+  "from": "",
+  "jobs": [
+    { "name": "pour-a", "run": "python pour.py out/pour cells=160 grow=1.0 && python look.py out/pour show/pour-a.jpg | tee show/pour-a.txt" },
+    { "name": "pour-b", "run": "python pour.py out/pour cells=160 grow=1.15 && python look.py out/pour show/pour-b.jpg | tee show/pour-b.txt" },
+    { "name": "pour-c", "run": "python pour.py out/pour cells=160 grow=1.0 speed=7.5 thin=34 ends=46 && python look.py out/pour show/pour-c.jpg | tee show/pour-c.txt" },
+    { "name": "pour-d", "run": "python pour.py out/pour cells=160 grow=1.4 radius=0.075 speed=7 thin=24 ends=36 && python look.py out/pour show/pour-d.jpg | tee show/pour-d.txt" }
+  ]
+}

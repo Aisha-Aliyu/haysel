@@ -1,0 +1,103 @@
+name: Studio
+
+# Renders the 3D pictures of the website. A laptop needs a night for the milk; twenty of GitHub's
+# computers need a few minutes. What to make stands in studio/order.json, and a push that changes the
+# order starts the work. Results arrive on the branch "pictures".
+on:
+  push:
+    branches: [studio]
+    paths: [studio/order.json]
+
+permissions:
+  contents: read
+
+jobs:
+  order:
+    name: Read the order
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      jobs: ${{ steps.read.outputs.jobs }}
+      from: ${{ steps.read.outputs.from }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: read
+        run: |
+          echo "jobs=$(jq -c .jobs studio/order.json)" >> "$GITHUB_OUTPUT"
+          echo "from=$(jq -r .from studio/order.json)" >> "$GITHUB_OUTPUT"
+
+  make:
+    name: ${{ matrix.job.name }}
+    needs: order
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    permissions:
+      actions: read # to get a pour from an earlier run
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.order.outputs.jobs) }}
+    defaults:
+      run:
+        working-directory: studio
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: matrix.job.needs
+        with:
+          name: ${{ matrix.job.needs }}
+          path: studio/in
+          run-id: ${{ needs.order.outputs.from || github.run_id }}
+          github-token: ${{ github.token }}
+      - run: sudo apt-get install -y --no-install-recommends libegl1 libgl1 libxi6 libxkbcommon0 libxxf86vm1 libsm6
+      - run: pipx install uv==0.13.17
+      - run: uv venv --python 3.13 .venv && uv pip install -r requirements.txt
+      - name: Work
+        env:
+          RUN: ${{ matrix.job.run }}
+        run: |
+          source .venv/bin/activate
+          mkdir -p out show
+          eval "$RUN"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !matrix.job.small }}
+        with:
+          name: ${{ matrix.job.name }}
+          path: studio/out
+          retention-days: 7
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: show-${{ matrix.job.name }}
+          path: studio/show
+          retention-days: 3
+          if-no-files-found: ignore
+
+  deliver:
+    name: Deliver
+    needs: make
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write # to put the pictures on their branch
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: show-*
+          path: ${{ runner.temp }}/show
+          merge-multiple: true
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth 1 origin pictures; then git switch pictures; else git switch --orphan pictures; fi
+          cp -r "$RUNNER_TEMP"/show/. .
+          git add -A
+          git diff --cached --quiet || git commit -m "Pictures from run $GITHUB_RUN_NUMBER"
+          git push origin pictures
