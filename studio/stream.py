@@ -8,6 +8,7 @@ from dataclasses import asdict, dataclass
 FPS = 24
 GRAVITY = 9.81
 ENTERS = 1.55  # height at which the milk enters the simulated room
+INTO = 0.48  # how far the tube goes on inside the simulated milk, so that no gap can show
 
 
 def ease(x):
@@ -42,7 +43,7 @@ class Stream:
         return 0.034 * math.sin(frame * 0.13 + 0.5) - 0.015, 0.024 * math.sin(frame * 0.11 + 2.0)
 
     def seconds_above(self, z):
-        """How long milk at this height still needs to reach the simulated room."""
+        """How long milk at this height still needs to reach the simulated room. Below zero it's in there already."""
         return (self.speed - math.sqrt(max(0.0, self.speed**2 - 2 * GRAVITY * (z - ENTERS)))) / GRAVITY
 
     def tube(self, frame, top, rings=90, sides=72):
@@ -50,14 +51,14 @@ class Stream:
         top = min(top, ENTERS + (self.speed**2 - 1) / (2 * GRAVITY))  # higher up the milk would stand still
         verts, faces, kept = [], [], 0
         for i in range(rings + 1):
-            z = ENTERS - 0.20 + (top - ENTERS + 0.20) * i / rings
-            late = self.seconds_above(max(z, ENTERS))
+            z = ENTERS - INTO + (top - ENTERS + INTO) * i / rings
+            late = self.seconds_above(z)
             due = frame + late * FPS
             size = self.radius * self.thickness(due) * math.sqrt(self.speed / (self.speed - GRAVITY * late)) if due > 0.5 else 0.0
             head = (due - 0.5) / 1.6
             if 0 < head < 1:  # the round front of the stream
                 size *= math.sqrt(1 - (1 - head) ** 2)
-            size *= 0.96 + 0.07 * ease((z - ENTERS + 0.20) / 0.14)  # slips into the simulated milk
+            size *= 0.90 + 0.13 * ease((z - ENTERS + 0.20) / 0.18)  # slips into the simulated milk
             if size < 0.004:
                 if kept:
                     break

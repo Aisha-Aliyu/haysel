@@ -14,6 +14,7 @@ import sys
 
 import bpy
 import numpy as np
+from mathutils.bvhtree import BVHTree
 
 import dairy
 import goods
@@ -77,23 +78,55 @@ def take(folder, frame):
     print("frame", frame, flush=True)
 
 
-def level(verts):
-    """How high the milk stands in the jar, without the waves."""
-    r, a, z = np.hypot(verts[:, 0], verts[:, 1]), np.arctan2(verts[:, 1], verts[:, 0]), verts[:, 2]
-    tops = []
-    for near, far in ((0.14, 0.24), (0.24, 0.36)):
-        for i in range(12):
-            from_, to = -math.pi + math.tau * i / 12, -math.pi + math.tau * (i + 1) / 12
-            there = z[(r > near) & (r < far) & (a > from_) & (a < to)]
-            tops.append(there.max() if len(there) else 0.0)
-    return float(np.percentile(tops, 10))
+def heart(verts, tris, material):
+    """Milk without holes, for the inside of the jar.
 
-
-def heart(height, material):
-    """Solid milk in the middle of the jar. The solver leaves small holes in the milk, and light would fall through."""
-    radius, low = jar.RADIUS - jar.WALL - 0.012, jar.FLOOR + 0.004
-    side = [(r, z) for r, z in jar.arc(radius - 0.06, low + 0.06, 0.06, -88, 0) if z < height]
-    return jar.lathe("heart", [(0.0, low), *side, (radius, height), (0.0, height)], material=material)
+    The solver leaves small bubbles of nothing at the glass, and one would see right through them. So this goes up
+    column by column, looks where the milk really ends there, and fills everything below. Drops that fly or stick to
+    the glass higher up don't count, because there is too much air below them.
+    """
+    tree = BVHTree.FromPolygons(verts.tolist(), tris.tolist())
+    radius, low = jar.RADIUS - jar.WALL + 0.0015, jar.FLOOR + 0.0005
+    rings, sides = 14, 90
+    top = np.full((rings, sides), low)
+    for i in range(rings):
+        for j in range(sides):
+            r, a = radius * 0.95 * (i + 1) / rings, math.tau * j / sides
+            z, inside, end = low - 0.02, False, low
+            while True:
+                hit = tree.ray_cast((r * math.cos(a), r * math.sin(a), z), (0, 0, 1))
+                if hit[0] is None or hit[0].z > 0.90:
+                    break
+                inside = hit[1].z > 0  # the ray leaves the milk through a face that looks up
+                if inside:
+                    end = hit[0].z
+                elif hit[0].z - end > 0.13:
+                    break
+                z = hit[0].z + 0.0008
+            top[i, j] = end
+    top[:3] = np.median(top[3:6])  # the stream falls into the middle
+    padded = np.pad(top, ((1, 1), (1, 1)), mode="wrap")
+    padded[0], padded[-1] = padded[1], padded[-2]
+    around = np.stack([padded[1 + d : rings + 1 + d, 1 + e : sides + 1 + e] for d in (-1, 0, 1) for e in (-1, 0, 1)])
+    top = np.maximum(np.minimum(np.median(around, 0), top) - 0.008, low + 0.001)
+    if top.max() < low + 0.02:
+        return None
+    points, faces = [(0.0, 0.0, float(top[0].mean()))], []
+    for i in range(rings):
+        r = radius * (i + 1) / rings
+        points += [(r * math.cos(math.tau * j / sides), r * math.sin(math.tau * j / sides), float(top[i, j])) for j in range(sides)]
+    # The outside follows the round foot of the jar, but never rises above the milk.
+    for r, z in reversed(list(jar.arc(radius - 0.06, low + 0.06, 0.06, -88, 0))):
+        points += [(r * math.cos(math.tau * j / sides), r * math.sin(math.tau * j / sides), min(z, float(top[-1, j]))) for j in range(sides)]
+    layers = (len(points) - 1) // sides
+    faces += [(0, 1 + j, 1 + (j + 1) % sides) for j in range(sides)]
+    for i in range(layers - 1):
+        a, b = 1 + i * sides, 1 + (i + 1) * sides
+        faces += [(a + j, b + j, b + (j + 1) % sides, a + (j + 1) % sides) for j in range(sides)]
+    points.append((0.0, 0.0, low))
+    last = 1 + (layers - 1) * sides
+    faces += [(len(points) - 1, last + (j + 1) % sides, last + j) for j in range(sides)]
+    return show(points, faces, material, "heart")
 
 
 def pour(poured, folder, first, last):
@@ -107,9 +140,9 @@ def pour(poured, folder, first, last):
             with np.load(path) as surface:
                 if len(surface["tris"]):
                     parts.append(show(surface["verts"].tolist(), surface["tris"].tolist(), white, "milk"))
-                    height = min(level(surface["verts"]) - 0.07, jar.FLOOR + jar.FULL)
-                    if height > jar.FLOOR + 0.10:
-                        parts.append(heart(height, white))
+                    whole = heart(surface["verts"], surface["tris"], white)
+                    if whole:
+                        parts.append(whole)
         above = stream.tube(frame, HIGH + 0.5)
         if above:
             parts.append(show(*above, white, "stream"))

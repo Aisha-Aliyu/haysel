@@ -2,52 +2,52 @@
   "from": "52718415093",
   "jobs": [
     {
-      "name": "try-0",
+      "name": "try-h13",
       "needs": "stream-h",
       "small": true,
-      "run": "ls in in/* | head -5; python milk.py pour in/pour show/try -3 -3 1 0.75 64"
+      "run": "python milk.py pour in/pour show/try-h 13 13 1 0.75 64"
     },
     {
-      "name": "try-1",
+      "name": "try-h20",
       "needs": "stream-h",
       "small": true,
-      "run": "ls in in/* | head -5; python milk.py pour in/pour show/try 13 13 1 0.75 64"
+      "run": "python milk.py pour in/pour show/try-h 20 20 1 0.75 64"
     },
     {
-      "name": "try-2",
+      "name": "try-h26",
       "needs": "stream-h",
       "small": true,
-      "run": "ls in in/* | head -5; python milk.py pour in/pour show/try 20 20 1 0.75 64"
+      "run": "python milk.py pour in/pour show/try-h 26 26 1 0.75 64"
     },
     {
-      "name": "try-3",
+      "name": "try-h32",
       "needs": "stream-h",
       "small": true,
-      "run": "ls in in/* | head -5; python milk.py pour in/pour show/try 26 26 1 0.75 64"
+      "run": "python milk.py pour in/pour show/try-h 32 32 1 0.75 64"
     },
     {
-      "name": "try-4",
-      "needs": "stream-h",
+      "name": "try-k13",
+      "needs": "stream-k",
       "small": true,
-      "run": "ls in in/* | head -5; python milk.py pour in/pour show/try 30 30 1 0.75 64"
+      "run": "python milk.py pour in/pour show/try-k 13 13 1 0.75 64"
     },
     {
-      "name": "try-5",
-      "needs": "stream-h",
+      "name": "try-k20",
+      "needs": "stream-k",
       "small": true,
-      "run": "ls in in/* | head -5; python milk.py pour in/pour show/try 34 34 1 0.75 64"
+      "run": "python milk.py pour in/pour show/try-k 20 20 1 0.75 64"
     },
     {
-      "name": "try-6",
-      "needs": "stream-h",
+      "name": "try-k26",
+      "needs": "stream-k",
       "small": true,
-      "run": "ls in in/* | head -5; python milk.py pour in/pour show/try 44 44 1 0.75 64"
+      "run": "python milk.py pour in/pour show/try-k 26 26 1 0.75 64"
     },
     {
-      "name": "try-7",
-      "needs": "stream-h",
+      "name": "try-k32",
+      "needs": "stream-k",
       "small": true,
-      "run": "ls in in/* | head -5; python milk.py pour in/pour show/try 70 70 1 0.75 64"
+      "run": "python milk.py pour in/pour show/try-k 32 32 1 0.75 64"
     }
   ]
 }
