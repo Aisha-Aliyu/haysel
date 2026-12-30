@@ -1,6 +1,6 @@
 """Painted walls and the oak shelf of the shop.
 
-    python walls.py red|yellow|shelf|straw out.png [pixels per metre] [samples]
+    python walls.py red|stable|yellow|green|shelf|beam|straw|fringe out.png [pixels per metre] [samples]
 """
 
 import math
@@ -52,6 +52,21 @@ if WHAT == "red":
     sun((0.80, 0.52, -0.52), 4.6, (1.0, 0.83, 0.60), soft=0.8)
     leaves((-4.0, -1.9, 3.7), 3.6, 3.0, thinner=0.34)
     shoot_flat(OUT, -2.0, 2.0, 0.1, 2.35, PIXELS)
+elif WHAT == "stable":
+    # The same wall with a hole of 9 by 16. The cow looks out of it.
+    scene(SAMPLES, sky=(0.66, 0.78, 1.0), sky_power=0.42, exposure=0.1)
+    red = wood("red", "#3a1f16", "#6d4a38", "#a58468", "#7d5741", grain=0.8, rough=0.55, paint=("#b03a22", 0.63))
+    high, half = 2.25, 2.25 * 9 / 16 / 2
+    boards(red, 0.235, -5.2, -half - 0.12, high, cover=red)
+    boards(red, 0.235, half + 0.10, 2.5, high, cover=red)
+    for x in (-half - 0.055, half + 0.055):
+        shop.board((x, -0.03, high / 2), (0.13, 0.09, high + 0.4), red, bevel=0.007)
+    inside = put("inside", bpy.data.meshes.new("inside"))
+    inside.data.from_pydata([(-half, 0.02, -0.3), (half, 0.02, -0.3), (half, 0.02, 2.6), (-half, 0.02, 2.6)], [], [(0, 1, 2, 3)])
+    inside.is_shadow_catcher = True
+    sun((0.80, 0.52, -0.52), 4.6, (1.0, 0.83, 0.60), soft=0.8)
+    leaves((-6.4, -1.9, 3.7), 4.2, 3.0, thinner=0.30)
+    shoot_flat(OUT, -4.9, 2.3, 0, high, PIXELS, clear=True)
 elif WHAT == "yellow":
     scene(SAMPLES, sky=(0.95, 0.94, 0.92), sky_power=0.62, exposure=0.2)
     butter = wood("butter", "#6e4a20", "#a5783c", "#cda35e", "#a87c3c", grain=0.8, rough=0.55, paint=("#e58f14", 0.72))
@@ -59,6 +74,19 @@ elif WHAT == "yellow":
     boards(butter, 0.16, -1.4, 1.4, 1.6)
     lamp("AREA", (-2.4, -1.5, 2.2), (0.2, 0, 0.8), 95, (1.0, 0.93, 0.80), size=0.9)
     shoot_flat(OUT, -1.2, 1.2, 0.1, 1.5, PIXELS)
+elif WHAT == "green":
+    scene(SAMPLES, sky=(0.80, 0.90, 1.0), sky_power=0.36, exposure=0.15)
+    green = wood("green", "#241c14", "#4a3a2a", "#74604a", "#5c4632", grain=0.8, rough=0.45, paint=("#1a5230", 0.72))
+    boards(green, 0.16, -1.4, 1.4, 1.6)
+    shop.board((0, 0.03, 0.8), (3.0, 0.01, 2.2), plain("gap", "#07140c", 0.9))
+    lamp("AREA", (-2.4, -1.5, 2.2), (0.2, 0, 0.8), 95, (1.0, 0.93, 0.80), size=0.9)
+    shoot_flat(OUT, -1.2, 1.2, 0.1, 1.5, PIXELS)
+elif WHAT == "beam":
+    scene(SAMPLES, sky=(0.66, 0.78, 1.0), sky_power=0.42, exposure=0.1)
+    red = wood("red", "#3a1f16", "#6d4a38", "#a58468", "#7d5741", grain=0.8, rough=0.55, paint=("#b03a22", 0.63))
+    shop.board((0, 0, 0), (3.4, 0.10, 0.11), red, bevel=0.008)
+    sun((0.55, 0.62, -0.62), 4.6, (1.0, 0.83, 0.60), soft=0.8)
+    shoot_flat(OUT, -1.2, 1.2, -0.06, 0.06, PIXELS, clear=True)
 elif WHAT == "shelf":
     scene(SAMPLES, sky=(0.86, 0.90, 1.0), sky_power=0.7, exposure=0.2)
     oak = wood("oak", "#3b2210", "#855429", "#b98049", "#9a5f31", grain=0.7, rough=0.45, wear=0.35)
@@ -89,3 +117,20 @@ elif WHAT == "straw":
     back.data.materials.append(plain("deep", "#5c4417", 0.9))
     sun((0.70, 0.50, -0.62), 4.2, (1.0, 0.84, 0.60), soft=1.2)
     shoot_flat(OUT, -1.2, 1.2, -0.02, 0.26, PIXELS, clear=True)
+elif WHAT == "fringe":
+    scene(SAMPLES, sky=(0.62, 0.74, 0.95), sky_power=0.5, exposure=0.15)
+    chance = np.random.default_rng(31)
+    blades = []
+    for i in range(5200):
+        x = chance.uniform(-1.35, 1.35)
+        thick = 0.052 + 0.020 * math.sin(x * 4.3 + 2) + 0.014 * math.sin(x * 10.7)
+        y = chance.normal(0, thick)
+        a = chance.normal(0, 0.8)
+        lift = 0.004 + 0.05 * math.exp(-((y / thick) ** 2)) * chance.random()
+        way = (math.cos(a), math.sin(a), chance.normal(0, 0.06))
+        blades.append(((x, y, lift), way, chance.uniform(0.05, 0.20), chance.uniform(0.0020, 0.0040), chance.uniform(0, 0.012)))
+    straw.pile(blades)
+    bpy.ops.mesh.primitive_plane_add(size=8)
+    bpy.context.object.is_shadow_catcher = True
+    sun((0.62, -0.50, -0.60), 5.4, (1.0, 0.82, 0.56), soft=0.9)
+    shoot_flat(OUT, -1.2, 1.2, -0.22, 0.22, PIXELS, down=True, clear=True)
