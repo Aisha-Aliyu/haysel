@@ -1,4 +1,95 @@
 {
   "from": "52718415093",
-  "jobs": [{ "name": "sample", "needs": "stream-k", "small": true, "run": "mkdir -p show/sample && cd in/pour && cp stream.json 0013.npz 0020.npz 0026.npz 0032.npz 0050.npz ../../show/sample/ && ls -la ../../show/sample" }]
+  "jobs": [
+    {
+      "name": "milk-00",
+      "needs": "stream-k",
+      "run": "python milk.py pour in/pour out/f -7 62 18 0.75 72 && python reel.py frames show/pour 52 0 out/f/*.png"
+    },
+    {
+      "name": "milk-01",
+      "needs": "stream-k",
+      "run": "python milk.py pour in/pour out/f -6 62 18 0.75 72 && python reel.py frames show/pour 52 0 out/f/*.png"
+    },
+    {
+      "name": "milk-02",
+      "needs": "stream-k",
+      "run": "python milk.py pour in/pour out/f -5 62 18 0.75 72 && python reel.py frames show/pour 52 0 out/f/*.png"
+    },
+    {
+      "name": "milk-03",
+      "needs": "stream-k",
+      "run": "python milk.py pour in/pour out/f -4 62 18 0.75 72 && python reel.py frames show/pour 52 0 out/f/*.png"
+    },
+    {
+      "name": "milk-04",
+      "needs": "stream-k",
+      "run": "python milk.py pour in/pour out/f -3 62 18 0.75 72 && python reel.py frames show/pour 52 0 out/f/*.png"
+    },
+    {
+      "name": "milk-05",
+      "needs": "stream-k",
+      "run": "python milk.py pour in/pour out/f -2 62 18 0.75 72 && python reel.py frames show/pour 52 0 out/f/*.png"
+    },
+    {
+      "name": "milk-06",
+      "needs": "stream-k",
+      "run": "python milk.py pour in/pour out/f -1 62 18 0.75 72 && python reel.py frames show/pour 52 0 out/f/*.png"
+    },
+    {
+      "name": "milk-07",
+      "needs": "stream-k",
+      "run": "python milk.py pour in/pour out/f 0 62 18 0.75 72 && python reel.py frames show/pour 52 0 out/f/*.png"
+    },
+    {
+      "name": "milk-08",
+      "needs": "stream-k",
+      "run": "python milk.py pour in/pour out/f 1 62 18 0.75 72 && python reel.py frames show/pour 52 0 out/f/*.png"
+    },
+    {
+      "name": "milk-09",
+      "needs": "stream-k",
+      "run": "python milk.py pour in/pour out/f 2 62 18 0.75 72 && python reel.py frames show/pour 52 0 out/f/*.png"
+    },
+    {
+      "name": "milk-10",
+      "needs": "stream-k",
+      "run": "python milk.py pour in/pour out/f 3 62 18 0.75 72 && python reel.py frames show/pour 52 0 out/f/*.png"
+    },
+    {
+      "name": "milk-11",
+      "needs": "stream-k",
+      "run": "python milk.py pour in/pour out/f 4 62 18 0.75 72 && python reel.py frames show/pour 52 0 out/f/*.png"
+    },
+    {
+      "name": "milk-12",
+      "needs": "stream-k",
+      "run": "python milk.py pour in/pour out/f 5 62 18 0.75 72 && python reel.py frames show/pour 52 0 out/f/*.png"
+    },
+    {
+      "name": "milk-13",
+      "needs": "stream-k",
+      "run": "python milk.py pour in/pour out/f 6 62 18 0.75 72 && python reel.py frames show/pour 52 0 out/f/*.png"
+    },
+    {
+      "name": "milk-14",
+      "needs": "stream-k",
+      "run": "python milk.py pour in/pour out/f 7 62 18 0.75 72 && python reel.py frames show/pour 52 0 out/f/*.png"
+    },
+    {
+      "name": "milk-15",
+      "needs": "stream-k",
+      "run": "python milk.py pour in/pour out/f 8 62 18 0.75 72 && python reel.py frames show/pour 52 0 out/f/*.png"
+    },
+    {
+      "name": "milk-16",
+      "needs": "stream-k",
+      "run": "python milk.py pour in/pour out/f 9 62 18 0.75 72 && python reel.py frames show/pour 52 0 out/f/*.png"
+    },
+    {
+      "name": "milk-17",
+      "needs": "stream-k",
+      "run": "python milk.py pour in/pour out/f 10 62 18 0.75 72 && python reel.py frames show/pour 52 0 out/f/*.png"
+    }
+  ]
 }

@@ -58,7 +58,7 @@ class Stream:
             head = (due - 0.5) / 1.6
             if 0 < head < 1:  # the round front of the stream
                 size *= math.sqrt(1 - (1 - head) ** 2)
-            size *= 0.90 + 0.13 * ease((z - ENTERS + 0.20) / 0.18)  # slips into the simulated milk
+            size *= 0.86 + 0.18 * ease((z - ENTERS + 0.46) / 0.16)  # slips into the simulated milk
             if size < 0.004:
                 if kept:
                     break

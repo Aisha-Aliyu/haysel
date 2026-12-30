@@ -14,7 +14,6 @@ import sys
 
 import bpy
 import numpy as np
-from mathutils.bvhtree import BVHTree
 
 import dairy
 import goods
@@ -78,46 +77,44 @@ def take(folder, frame):
     print("frame", frame, flush=True)
 
 
-def heart(verts, tris, material):
-    """Milk without holes, for the inside of the jar.
+LANDS = 9  # the first milk reaches the bottom
+FULL = 0.755  # where it stands when it has calmed down
 
-    The solver leaves small bubbles of nothing at the glass, and one would see right through them. So this goes up
-    column by column, looks where the milk really ends there, and fills everything below. Drops that fly or stick to
-    the glass higher up don't count, because there is too much air below them.
+
+def level(stream, frame):
+    """How high the jar is filled: as much milk as has come out of the spout by now, all of it lying still."""
+    came = [max(0.0, stream.thickness(f - 6)) ** 2 if f > LANDS else 0.0 for f in range(round(stream.ends) + 8)]
+    return jar.FLOOR + (FULL - jar.FLOOR) * sum(came[: max(0, frame + 1)]) / sum(came)
+
+
+def heart(stream, frame, material):
+    """The milk that already lies in the jar.
+
+    A fast stream climbs up the glass before it sinks back, so the solver shows a jar that is wet everywhere and hollow
+    inside. Here is the milk that belongs in it. The solver's milk splashes on top.
     """
-    tree = BVHTree.FromPolygons(verts.tolist(), tris.tolist())
+    height = level(stream, frame)
+    if height < jar.FLOOR + 0.012:
+        return None
     radius, low = jar.RADIUS - jar.WALL + 0.0015, jar.FLOOR + 0.0005
     rings, sides = 14, 90
-    top = np.full((rings, sides), low)
-    for i in range(rings):
-        for j in range(sides):
-            r, a = radius * 0.95 * (i + 1) / rings, math.tau * j / sides
-            z, inside, end = low - 0.02, False, low
-            while True:
-                hit = tree.ray_cast((r * math.cos(a), r * math.sin(a), z), (0, 0, 1))
-                if hit[0] is None or hit[0].z > 0.90:
-                    break
-                inside = hit[1].z > 0  # the ray leaves the milk through a face that looks up
-                if inside:
-                    end = hit[0].z
-                elif hit[0].z - end > 0.13:
-                    break
-                z = hit[0].z + 0.0008
-            top[i, j] = end
-    top[:3] = np.median(top[3:6])  # the stream falls into the middle
-    padded = np.pad(top, ((1, 1), (1, 1)), mode="wrap")
-    padded[0], padded[-1] = padded[1], padded[-2]
-    around = np.stack([padded[1 + d : rings + 1 + d, 1 + e : sides + 1 + e] for d in (-1, 0, 1) for e in (-1, 0, 1)])
-    top = np.maximum(np.minimum(np.median(around, 0), top) - 0.008, low + 0.001)
-    if top.max() < low + 0.02:
-        return None
-    points, faces = [(0.0, 0.0, float(top[0].mean()))], []
+    wild = 0.030 * ease((stream.ends + 14 - frame) / 16) * min(1.0, (height - jar.FLOOR) / 0.2)
+
+    def top(r, a):
+        wave = math.sin(3 * a + frame * 0.9) * math.sin(9 * r + frame * 0.7) + 0.5 * math.sin(7 * a - frame * 1.1)
+        return height + wild * wave * (r / radius)
+
+    points, faces = [(0.0, 0.0, height)], []
     for i in range(rings):
         r = radius * (i + 1) / rings
-        points += [(r * math.cos(math.tau * j / sides), r * math.sin(math.tau * j / sides), float(top[i, j])) for j in range(sides)]
+        for j in range(sides):
+            a = math.tau * j / sides
+            points.append((r * math.cos(a), r * math.sin(a), top(r, a)))
     # The outside follows the round foot of the jar, but never rises above the milk.
     for r, z in reversed(list(jar.arc(radius - 0.06, low + 0.06, 0.06, -88, 0))):
-        points += [(r * math.cos(math.tau * j / sides), r * math.sin(math.tau * j / sides), min(z, float(top[-1, j]))) for j in range(sides)]
+        for j in range(sides):
+            a = math.tau * j / sides
+            points.append((r * math.cos(a), r * math.sin(a), min(z, top(radius, a) - 0.001)))
     layers = (len(points) - 1) // sides
     faces += [(0, 1 + j, 1 + (j + 1) % sides) for j in range(sides)]
     for i in range(layers - 1):
@@ -127,6 +124,15 @@ def heart(verts, tris, material):
     last = 1 + (layers - 1) * sides
     faces += [(len(points) - 1, last + (j + 1) % sides, last + j) for j in range(sides)]
     return show(points, faces, material, "heart")
+
+
+def tidy(verts):
+    """Pulls the milk at the glass a hair's breadth inwards. There the heart is what one sees."""
+    r = np.hypot(verts[:, 0], verts[:, 1])
+    inside = (r < jar.RADIUS - 0.004) & (verts[:, 2] < 0.80)
+    verts = verts.copy()
+    verts[:, :2] *= np.where(inside, np.minimum(1, (jar.RADIUS - jar.WALL - 0.004) / np.maximum(r, 1e-6)), 1)[:, None]
+    return verts
 
 
 def pour(poured, folder, first, last):
@@ -139,10 +145,10 @@ def pour(poured, folder, first, last):
         if os.path.exists(path):
             with np.load(path) as surface:
                 if len(surface["tris"]):
-                    parts.append(show(surface["verts"].tolist(), surface["tris"].tolist(), white, "milk"))
-                    whole = heart(surface["verts"], surface["tris"], white)
-                    if whole:
-                        parts.append(whole)
+                    parts.append(show(tidy(surface["verts"]).tolist(), surface["tris"].tolist(), white, "milk"))
+        lying = heart(stream, frame, white)
+        if lying:
+            parts.append(lying)
         above = stream.tube(frame, HIGH + 0.5)
         if above:
             parts.append(show(*above, white, "stream"))
