@@ -1,9 +1,13 @@
 {
   "from": "",
   "jobs": [
-    { "name": "pour-a", "run": "python pour.py out/pour cells=160 grow=1.0 && python look.py out/pour show/pour-a.jpg | tee show/pour-a.txt" },
-    { "name": "pour-b", "run": "python pour.py out/pour cells=160 grow=1.15 && python look.py out/pour show/pour-b.jpg | tee show/pour-b.txt" },
-    { "name": "pour-c", "run": "python pour.py out/pour cells=160 grow=1.0 speed=7.5 thin=34 ends=46 && python look.py out/pour show/pour-c.jpg | tee show/pour-c.txt" },
-    { "name": "pour-d", "run": "python pour.py out/pour cells=160 grow=1.4 radius=0.075 speed=7 thin=24 ends=36 && python look.py out/pour show/pour-d.jpg | tee show/pour-d.txt" }
+    { "name": "barn-wall", "small": true, "run": "python barn.py wall show/wall.png 250 160" },
+    { "name": "barn-left", "small": true, "run": "python barn.py left show/left.png 480 160" },
+    { "name": "barn-right", "small": true, "run": "python barn.py right show/right.png 480 160" },
+    { "name": "table", "small": true, "run": "python table.py show/table.jpg 1600 160" },
+    { "name": "red", "small": true, "run": "python walls.py red show/red.jpg 600 160" },
+    { "name": "yellow", "small": true, "run": "python walls.py yellow show/yellow.jpg 1000 160" },
+    { "name": "shelf", "small": true, "run": "python walls.py shelf show/shelf.png 1600 200" },
+    { "name": "straw", "small": true, "run": "python walls.py straw show/straw.png 1200 160" }
   ]
 }
